@@ -281,3 +281,44 @@ table.yn td.c { text-align: center; width: 64px; }
   .qtext { font-size: 16px; }
   .hot .hrow, .mrow { grid-template-columns: 1fr; }
 }
+
+/* ---------- lesson panel (text from the study log) ---------- */
+.lesson { margin-top: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); overflow: hidden; }
+.lesson > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 13px 14px; font-weight: 700; user-select: none; -webkit-user-select: none; }
+.lesson > summary::-webkit-details-marker { display: none; }
+.lesson > summary::after { content: '▾'; margin-left: auto; opacity: .7; transition: transform .2s; }
+.lesson[open] > summary::after { transform: rotate(180deg); }
+.lesson .lz-hint { font-size: 12px; font-weight: 500; color: var(--muted); }
+.lesson[open] .lz-hint { display: none; }
+.lesson.empty > summary { opacity: .75; }
+.lesson-body { padding: 2px 14px 14px; border-top: 1px solid var(--border); font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+.lesson-body .lz-head { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.lesson-body .lz-title { margin: 10px 0 4px; font-size: 19px; }
+.lesson-body h4 { margin: 18px 0 6px; font-size: 15.5px; color: var(--accent); }
+.lesson-body p { margin: 6px 0; }
+.lesson-body ul, .lesson-body ol { padding-left: 22px; margin: 6px 0; }
+.lesson-body li { margin: 3px 0; }
+.lesson-body a { color: var(--accent); word-break: break-all; }
+.lesson-body code { font-family: var(--mono); font-size: .86em; background: var(--sel); padding: 1px 5px; border-radius: 6px; }
+.lesson-body pre { background: #0a0f1c; color: #e5edf8; padding: 10px 12px; border-radius: 10px; overflow: auto; font-size: 12.5px; line-height: 1.45; }
+.lesson-body pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+.lesson-body .tbl { overflow-x: auto; margin: 8px 0; -webkit-overflow-scrolling: touch; }
+.lesson-body table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.lesson-body th, .lesson-body td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: normal; }
+.lesson-body th { background: var(--sel); }
+.lesson-body blockquote { margin: 8px 0; padding: 4px 12px; border-left: 3px solid var(--accent); color: var(--muted); }
+.lesson-body hr { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
+.lesson-body .lz-sec.hit { border-left: 3px solid var(--accent); background: var(--sel); border-radius: 8px; padding: 2px 10px 6px; }
+.lesson-body .lz-lesson + .lz-lesson { border-top: 1px dashed var(--border); margin-top: 18px; }
+.lz-fig { margin: 12px 0; }
+.lz-fig img { display: block; width: 100%; height: auto; border-radius: 10px; cursor: zoom-in; background: #fff; }
+.lz-fig figcaption { font-size: 12px; color: var(--muted); text-align: center; margin-top: 5px; }
+.lz-close { width: 100%; margin-top: 16px; }
+
+/* full-screen image viewer */
+.zoom-back { position: fixed; inset: 0; z-index: 200; background: rgba(3, 6, 14, .94); display: flex; flex-direction: column; }
+.zoom-bar { display: flex; align-items: center; gap: 8px; padding: calc(var(--safe-top) + 8px) 12px 8px; color: #fff; }
+.zoom-bar span { flex: 1; min-width: 0; font-size: 13px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zoom-scroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding-bottom: var(--safe-bottom); }
+.zoom-scroll img { display: block; width: 100%; height: auto; }
+.zoom-back.big .zoom-scroll img { width: 230%; max-width: none; }

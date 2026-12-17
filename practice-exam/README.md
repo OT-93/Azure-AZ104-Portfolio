@@ -28,6 +28,7 @@ Anthropic の AI アシスタント **Claude の支援を受けて** 作成し�
 * **Next / Back** navigation, **flag for review**, review screen, auto-submit when time runs out
 * **Scaled score 1–1000** (700 to pass) with a breakdown by skill area; partial credit for multi-part questions
 * **Practice by skill area** with instant feedback, explanations and links to Microsoft Learn, plus a "retry my mistakes" mode
+* **Hidden lesson panel** under every question: tap it to open, word for word, the lesson from my study notes on that topic, with the summary images, inside the app (no new pages). Topics I have not studied yet say which learning path will cover them
 * **Works offline** (service worker); progress is saved only on the device (no server, no account, no tracking)
 * **Balanced answers**, checked by a build script: correct answer in A/B/C/D 25% each, Yes/No statements about 50/50, option lengths kept similar so the longest option is not a hint
 
@@ -39,6 +40,7 @@ Anthropic の AI アシスタント **Claude の支援を受けて** 作成し�
 * **前へ / 次へ**、見直しフラグ、見直し画面、時間切れで自動提出
 * **スケールスコア 1〜1000**（合格 700）とスキル分野別の結果
 * **分野別の練習モード**（即時フィードバック、解説、Microsoft Learn へのリンク）と間違えた問題の復習
+* 各問題の下に **折りたたみ式のレッスン欄**：その分野の学習ノート（図解つき）をアプリ内でそのまま表示
 * **オフライン動作**、データは端末内のみに保存
 * 正解位置（A/B/C/D 各 25%）と選択肢の長さのバランスをスクリプトで確認
 
@@ -83,11 +85,14 @@ Anthropic の AI アシスタント **Claude の支援を受けて** 作成し�
 * `sw.js`, `manifest.webmanifest`, `icons/`: offline support and iPhone installation (PWA)
 * `src-data/*.js`: the questions, one file per skill area (questions in English, explanations in Italian with English key terms)
 * `tools/build.mjs`: validates every question, balances answer positions and writes `data/questions.js` plus a quality report ([tools/last-report.txt](tools/last-report.txt))
+* `tools/lessons.mjs`: turns my study log (Markdown) into `data/lessons.js` and resizes its images into `lessons/img/`; `lessons/topics.json` links each lesson to the question topics
+* `tools/sw.mjs`: refreshes the offline file list in `sw.js` (run automatically by the other tools), so installed copies update themselves
 * `tools/bundle.mjs`: creates a single self-contained HTML file in `dist/` that also works when opened directly from disk
 
 ```bash
 cd practice-exam
 node tools/build.mjs     # after editing src-data/*.js
+node tools/lessons.mjs path/to/AZ-104_study_log.md   # after a new lesson
 node tools/bundle.mjs    # optional: single-file version
 python3 -m http.server   # then open http://localhost:8000
 ```

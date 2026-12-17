@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.1.0';
+  var APP_VERSION = '1.2.0';
   var POOL = (window.AZQ || []).slice();
 
   var DOMAINS = [
@@ -307,6 +307,7 @@
     var revealed = exam.instant && exam.revealed[id];
     h += questionBody(q, ans, exam.perms[id], { review: revealed, interactive: !revealed, hideMeta: !exam.instant });
     if (exam.instant && revealed) h += feedbackHTML(q, ans, exam.perms[id]);
+    h += lessonHTML(q);
     h += '</div>';
     var flagged = !!exam.flags[id];
     h += '<div class="exam-bottom"><div class="inner">' +
@@ -450,6 +451,57 @@
     return h;
   }
 
+  // ---------- LESSONS (built from the study log by tools/lessons.mjs) ----------
+  var AZL = window.AZL || { lessons: [], lps: {}, skillLp: {} };
+  var LP_NAMES = { 1: 'Prerequisites for Azure administrators', 2: 'Manage identities and governance in Azure', 3: 'Configure and manage virtual networks', 4: 'Implement and manage storage in Azure', 5: 'Deploy and manage Azure compute resources', 6: 'Monitor and back up Azure resources' };
+  var lessonOpen = {};
+  function lessonsFor(q) {
+    var res = [];
+    AZL.lessons.forEach(function (L) {
+      if (L.sk.indexOf(q.s) >= 0) { res.push({ L: L, hits: [] }); return; }
+      var hits = [];
+      L.sections.forEach(function (s, i) { if (s.sk.indexOf(q.s) >= 0) hits.push(i); });
+      if (hits.length) res.push({ L: L, hits: hits });
+    });
+    return res;
+  }
+  function lessonHTML(q) {
+    var list = lessonsFor(q), key = q.id;
+    var h = '<details class="lesson' + (list.length ? '' : ' empty') + '" data-lkey="' + esc(key) + '"' + (lessonOpen[key] ? ' open' : '') + '>' +
+      '<summary><span class="lz-ico" aria-hidden="true">📘</span><span class="lz-t">Spiegazione dalla lezione</span><span class="lz-hint">' + (list.length ? 'tocca per aprire' : 'non ancora pronta') + '</span></summary><div class="lesson-body">';
+    if (!list.length) {
+      var lp = AZL.skillLp && AZL.skillLp[q.s];
+      h += '<p class="note">Non abbiamo ancora studiato questo argomento' + (lp ? ': arriverà con il <strong>Learning Path ' + lp + ' — ' + esc(AZL.lps[lp] || LP_NAMES[lp]) + '</strong>' : '') + '. Quando la lezione sarà pronta, la trovi qui, uguale a quella dello studio.</p>';
+    }
+    list.forEach(function (x) {
+      var L = x.L;
+      h += '<div class="lz-lesson"><div class="lz-head"><span class="badge">Learning Path ' + L.lp + '</span><span class="badge">Lezione ' + L.n + '</span>' + (L.date ? '<span class="badge">' + esc(L.date) + '</span>' : '') + '</div>' +
+        '<h3 class="lz-title">' + esc(L.title) + '</h3>';
+      if (x.hits.length) h += '<p class="note">La parte collegata a questa domanda è evidenziata.</p>';
+      h += L.intro;
+      L.sections.forEach(function (s, i) { h += '<section class="lz-sec' + (x.hits.indexOf(i) >= 0 ? ' hit' : '') + '"><h4>' + s.h + '</h4>' + s.html + '</section>'; });
+      h += '</div>';
+    });
+    if (list.length) h += '<button class="btn lz-close" data-act="lesson-close" data-lkey="' + esc(key) + '">Chiudi la lezione ▲</button>';
+    return h + '</div></details>';
+  }
+  document.addEventListener('toggle', function (ev) {
+    var d = ev.target;
+    if (d && d.classList && d.classList.contains('lesson')) lessonOpen[d.getAttribute('data-lkey')] = d.open;
+  }, true);
+  function openZoom(src, alt) {
+    var root = $('#modal-root');
+    root.innerHTML = '<div class="zoom-back" role="dialog" aria-modal="true" aria-label="' + esc(alt || 'Immagine') + '"><div class="zoom-bar"><span>' + esc(alt || '') + '</span>' +
+      '<button class="btn" data-z="size">⤢ Zoom</button><button class="btn" data-z="close" aria-label="Chiudi">✕</button></div>' +
+      '<div class="zoom-scroll"><img src="' + esc(src) + '" alt="' + esc(alt || '') + '"></div></div>';
+    var back = root.querySelector('.zoom-back');
+    var toggle = function () { back.classList.toggle('big'); };
+    root.querySelector('[data-z="close"]').onclick = closeZoom;
+    root.querySelector('[data-z="size"]').onclick = toggle;
+    root.querySelector('.zoom-scroll img').onclick = toggle;
+  }
+  function closeZoom() { var z = document.querySelector('.zoom-back'); if (z) $('#modal-root').innerHTML = ''; }
+
   // ---------- REVIEW SCREEN ----------
   function reviewHTML() {
     var n = exam.qids.length;
@@ -534,6 +586,7 @@
       h += '<div class="card rv-item"><div class="rv-head"><strong>Question ' + (i + 1) + '</strong><span class="pill ' + (ok ? 'pass' : 'fail') + '">' + em[0] + '/' + em[1] + '</span>' + (ex.flags[id] ? '<span class="badge" style="color:var(--flag)">⚑ marked</span>' : '') + '<span class="badge">' + esc(q.id) + '</span></div>';
       h += questionBody(q, ex.answers[id], ex.perms[id], { review: true, interactive: false });
       h += feedbackHTML(q, ex.answers[id]);
+      h += lessonHTML(q);
       h += '</div>';
     });
     h += '</div>';
@@ -631,6 +684,11 @@
           startExamView();
         }); break;
       case 'resume': view = 'exam'; render(); window.scrollTo(0, 0); break;
+      case 'lesson-close':
+        lessonOpen[el.getAttribute('data-lkey')] = false;
+        var det = el.closest('details'); if (det) { det.open = false; det.scrollIntoView({ block: 'nearest' }); }
+        break;
+      case 'zoom': openZoom(el.getAttribute('src'), el.getAttribute('alt')); break;
       case 'discard': modal('Discard exam?', 'The exam in progress will be deleted and not scored.', [{ label: 'Cancel' }, { label: 'Discard', cls: 'danger', fn: function () { exam = null; LS.del('current'); render(); } }]); break;
       case 'reset': modal('Reset progress?', 'This deletes your exam history, mistakes list and seen questions on this device.', [{ label: 'Cancel' }, { label: 'Reset', cls: 'danger', fn: function () { ['history', 'missed', 'seen', 'lastResult'].forEach(LS.del); render(); } }]); break;
       case 'home-from-exam': saveExam(); view = 'home'; render(); window.scrollTo(0, 0); break;
@@ -699,6 +757,7 @@
 
   // keyboard shortcuts (desktop)
   document.addEventListener('keydown', function (e) {
+    if (document.querySelector('.zoom-back')) { if (e.key === 'Escape') closeZoom(); return; }
     if (view !== 'exam' || !exam || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target && /select|input|textarea/i.test(e.target.tagName)) return;
     if (e.key === 'ArrowRight') { var n = $('[data-act="next"]'); if (n) n.click(); }

@@ -189,3 +189,8 @@ lines.push(dups.length ? 'Possible near-duplicates:\n  ' + dups.join('\n  ') : '
 const report = lines.join('\n');
 console.log(report);
 fs.writeFileSync(path.join(root, 'tools', 'last-report.txt'), report + '\n');
+
+// keep the offline cache in step with the new questions
+const { updateServiceWorker } = await import('./sw.mjs');
+const swInfo = updateServiceWorker();
+console.log(`sw.js: cache az104-exam-${swInfo.version}, ${swInfo.count} files`);

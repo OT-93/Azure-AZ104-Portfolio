@@ -1,11 +1,11 @@
 Questions: 500
 By domain (actual / target): identity 122/122, storage 95/95, compute 122/122, network 95/95, monitor 66/66
-By type: single 328, multi 12, yesno 76, goal 30, order 11, drop 24, match 19
-Single-choice correct position A/B/C/D: 82 / 82 / 82 / 82 (25.0% / 25.0% / 25.0% / 25.0%)
+By type: single 327, multi 12, yesno 77, goal 30, order 11, drop 24, match 19
+Single-choice correct position A/B/C/D: 82 / 82 / 81 / 82 (25.1% / 25.1% / 24.8% / 25.1%)
 Multi-select correct positions A..F: 7 / 5 / 3 / 2 / 8 / 0
-Yes/No statements: 112 Yes, 116 No (49.1% Yes)
+Yes/No statements: 114 Yes, 117 No (49.4% Yes)
 Problem/solution: 13 Yes, 17 No
-Correct option is the unique longest in 20.6% of choice questions, unique shortest in 21.2% (ideal ≈ 25% for single)
+Correct option is the unique longest in 20.6% of choice questions, unique shortest in 20.9% (ideal ≈ 25% for single)
 Length outliers:
   I012: option length spread 5-35
   M066: option length spread 3-33

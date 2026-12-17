@@ -1,9 +1,20 @@
 /* Service worker: cache-first so the app works fully offline after the first visit. */
-var CACHE = 'az104-exam-v1.1.0';
+var CACHE = 'az104-exam-d0f8f5378d';
 var FILES = [
-  './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
+  './',
+  './index.html',
+  './styles.css',
+  './app.js',
+  './manifest.webmanifest',
   './data/questions.js',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png', './icons/apple-touch-icon.png'
+  './data/lessons.js',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-512-maskable.png',
+  './icons/apple-touch-icon.png',
+  './lessons/img/LP1-L1_cloud-shell.jpg',
+  './lessons/img/LP1-L2a_arm-templates.jpg',
+  './lessons/img/LP1-L2b_deployment-modes-dependson-export.jpg'
 ];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
