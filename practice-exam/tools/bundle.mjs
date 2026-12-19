@@ -23,7 +23,7 @@ const lessons = fs.existsSync(path.join(root, 'data/lessons.js'))
   })
   : 'window.AZL = { lessons: [], lps: {}, skillLp: {} };';
 html = html.replace('<script src="data/lessons.js"></script>', '<script>\n' + safe(lessons) + '\n</script>');
-html = html.replace('<script src="app.js"></script>', '<script>\n' + safe(rd('app.js')) + '\n</script>');
+html = html.replace('<script src="app.js"></script>', '<script>\n' + safe(rd('app.js').split('icons/icon-192.png').join(icon)) + '\n</script>');
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist', 'az104-practice-exam.html'), html);
 console.log('dist/az104-practice-exam.html', (html.length / 1024).toFixed(0) + ' KB');
