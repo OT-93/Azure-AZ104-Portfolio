@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.3.0';
+  var APP_VERSION = '1.3.1';
   var POOL = (window.AZQ || []).slice();
 
   var DOMAINS = [
@@ -231,7 +231,7 @@
     var counts = {}; POOL.forEach(function (q) { counts[q.d] = (counts[q.d] || 0) + 1; });
 
     var h = '<div class="wrap">';
-    h += '<div class="hero"><img class="logo" src="icons/icon-192.png" alt=""><div><h1>AZ-104 Practice Exam</h1><p>Microsoft Azure Administrator · offline simulator</p></div><div class="spacer"></div>' +
+    h += '<div class="hero"><img class="logo" src="icons/icon-192-v2.png" alt=""><div><h1>AZ-104 Practice Exam</h1><p>Microsoft Azure Administrator · offline simulator</p></div><div class="spacer"></div>' +
       '<button class="icon-btn" data-act="theme" aria-label="Toggle theme">' + (settings.theme === 'dark' ? '☀︎' : '☾') + '</button></div>';
 
     if (exam) {
