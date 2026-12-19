@@ -1,5 +1,5 @@
 /* Service worker: cache-first so the app works fully offline after the first visit. */
-var CACHE = 'az104-exam-3b46d23316';
+var CACHE = 'az104-exam-d4253a332a';
 var FILES = [
   './',
   './index.html',

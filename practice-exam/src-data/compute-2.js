@@ -50,11 +50,11 @@ Q([
   e: '• La parola chiave **existing** dichiara una risorsa **già esistente** da referenziare (non viene distribuita).\n• **output** restituisce un valore al termine del deployment.\n`param` è un input, `var` un valore interno, `module` richiama un altro file Bicep.' },
 
 { id: 'C039', d: 'compute', s: 'ARM templates', t: 'single',
-  q: 'A Bicep file creates three resource groups and assigns a policy to the subscription. The file sets targetScope = \'subscription\'.\n\nWhich command should you use to deploy it?',
-  o: ['az deployment sub create --location westeurope --template-file main.bicep', 'az deployment group create --resource-group RG1 --template-file main.bicep', 'az group create --name RG1 --template-file main.bicep --location westeurope', 'az deployment tenant create --template-file main.bicep --resource-group RG1'],
+  q: 'A Bicep file named main.bicep sets targetScope = \'subscription\' and creates two resource groups. You must deploy it by using Azure PowerShell.\n\nWhich cmdlet should you use?',
+  o: ['New-AzSubscriptionDeployment', 'New-AzResourceGroupDeployment', 'New-AzManagementGroupDeployment', 'New-AzTenantDeployment'],
   a: 0,
-  e: 'Per creare resource group serve un deployment a livello di **subscription**: `az deployment **sub** create` (richiede `--location` per salvare i metadati del deployment). `deployment group` lavora dentro un RG esistente. `az group create` non accetta template.' },
-
+  e: 'Con **targetScope = \'subscription\'** in PowerShell usi **New-AzSubscriptionDeployment** (alias di **New-AzDeployment**) con **-Location**, dove vengono salvati i dati del deployment. In Azure CLI è `az deployment sub create --location`. **New-AzResourceGroupDeployment** lavora dentro un RG esistente; gli altri due sono per gli scope management group e tenant.',
+  r: 'https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-to-subscription' },
 { id: 'C040', d: 'compute', s: 'ARM templates', t: 'single',
   q: 'Several teams must deploy a standard, approved VM configuration from a central template. You want to version the template, store it in Azure, and control who can deploy it by using Azure RBAC.\n\nWhat should you use?',
   o: ['A template spec', 'A storage account blob', 'The Export template feature', 'An Azure Policy initiative'],

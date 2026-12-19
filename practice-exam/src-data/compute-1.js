@@ -22,11 +22,11 @@ Q([
   e: '• `az deployment group create` distribuisce un template a livello di **resource group** (esistono anche `az deployment sub/mg/tenant create`).\n• Per passare un **file** di parametri locale usa `--parameters @file.json` (la `@` indica il file).' },
 
 { id: 'C004', d: 'compute', s: 'Bicep', t: 'single',
-  q: 'You have an existing ARM template named main.json. Your team wants to maintain the template in Bicep from now on.\n\nWhich command should you run to convert the template?',
-  o: ['az bicep decompile --file main.json', 'az bicep build --file main.json', 'az deployment group export --file main.json', 'az bicep publish --file main.json'],
+  q: 'You maintain a Bicep file named main.bicep. A partner team works only with ARM JSON templates and needs an equivalent main.json file.\n\nWhich command should you run?',
+  o: ['az bicep build --file main.bicep', 'az bicep decompile --file main.bicep', 'az bicep publish --file main.bicep', 'az bicep format --file main.bicep'],
   a: 0,
-  e: '`az bicep **decompile**` converte un ARM template **JSON → Bicep**. `az bicep **build**` fa l\'opposto (**Bicep → JSON**). `publish` pubblica un modulo in un registry. L\'export si fa da un resource group o da una deployment, non converte file.' },
-
+  e: '`az bicep **build**` converte **Bicep → ARM JSON** e crea main.json. `az bicep **decompile**` fa il contrario (**JSON → Bicep**). `publish` aggiunge un modulo Bicep a un registry; `format` riordina lo stile del file Bicep senza convertirlo.',
+  r: 'https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/bicep-cli' },
 { id: 'C005', d: 'compute', s: 'Bicep', t: 'drop',
   q: 'You are editing a Bicep file. The storage account must be deployed in the same region as the resource group, and its name must be unique and derived from the resource group ID.\n\nHow should you complete the Bicep code?',
   code: "param location string = {0}\n\nresource sa 'Microsoft.Storage/storageAccounts@2023-05-01' = {\n  name: 'st${{1}}'\n  location: location\n  sku: { name: 'Standard_LRS' }\n  kind: 'StorageV2'\n}",
@@ -37,11 +37,11 @@ Q([
   e: '• `resourceGroup().location` restituisce la region del resource group.\n• `uniqueString(resourceGroup().id)` genera un hash **deterministico** di 13 caratteri: stesso valore ad ogni deployment nello stesso RG → nome stabile e univoco.\n`newGuid()`/`utcNow()` cambiano ad ogni deployment (e si usano solo come default di parametri).' },
 
 { id: 'C006', d: 'compute', s: 'ARM templates', t: 'single',
-  q: 'Before you redeploy a modified Bicep file to a production resource group, you must preview which resources will be created, modified, or deleted, without making any changes.\n\nWhat should you use?',
-  o: ['The what-if operation', 'Complete deployment mode', 'The Export template feature', 'A template spec version'],
+  q: 'You run az deployment group what-if for a Bicep file against resource group RG1, in the default Incremental mode. RG1 contains a storage account named Storage1 that is not defined in the file.\n\nWhich change type does what-if show for Storage1?',
+  o: ['Ignore', 'Delete', 'NoChange', 'Modify'],
   a: 0,
-  e: 'L\'operazione **what-if** (`az deployment group what-if` / `New-AzResourceGroupDeployment -WhatIf`) mostra in anteprima le modifiche (Create, Modify, Delete, NoChange) senza applicarle. Complete mode applica modifiche. Export template genera un template dallo stato attuale. Template spec serve a condividere template.' },
-
+  e: '**what-if** mostra un change type per ogni risorsa:\n• **Ignore**: la risorsa esiste ma **non è nel template**, quindi non viene toccata (Storage1 in Incremental mode).\n• **Delete**: solo in **Complete mode**, perché lì la risorsa fuori dal template verrebbe eliminata.\n• **NoChange** / **Modify**: la risorsa è nel template e viene ridistribuita senza / con modifiche alle proprietà.\n• **Create**: è nel template ma non esiste ancora.',
+  r: 'https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-what-if' },
 { id: 'C007', d: 'compute', s: 'ARM templates', t: 'single',
   q: 'You deployed several resources to RG1 manually by using the Azure portal. You now need a template that describes the current state of all the resources in RG1 so that you can reuse it.\n\nWhat should you do?',
   o: ['Use Export template on RG1', 'Open the Activity log of RG1', 'Create a template spec from RG1', 'Run az bicep build in RG1'],
