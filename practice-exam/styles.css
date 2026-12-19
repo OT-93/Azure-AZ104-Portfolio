@@ -322,3 +322,6 @@ table.yn td.c { text-align: center; width: 64px; }
 .zoom-scroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding-bottom: var(--safe-bottom); }
 .zoom-scroll img { display: block; width: 100%; height: auto; }
 .zoom-back.big .zoom-scroll img { width: 230%; max-width: none; }
+.lesson-body .lz-recap { margin-top: 18px; border: 1px solid var(--border); border-radius: 12px; padding: 0 12px; background: var(--card-solid); }
+.lesson-body .lz-recap > summary { cursor: pointer; padding: 11px 0; font-weight: 700; }
+.lesson-body .lz-recap[open] { padding-bottom: 12px; }

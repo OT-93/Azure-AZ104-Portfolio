@@ -467,14 +467,23 @@
   }
   function lessonHTML(q) {
     var list = lessonsFor(q), key = q.id;
+    var hasLesson = list.some(function (x) { return !x.L.recap; });
+    if (!hasLesson) list = [];
     var h = '<details class="lesson' + (list.length ? '' : ' empty') + '" data-lkey="' + esc(key) + '"' + (lessonOpen[key] ? ' open' : '') + '>' +
       '<summary><span class="lz-ico" aria-hidden="true">📘</span><span class="lz-t">Spiegazione dalla lezione</span><span class="lz-hint">' + (list.length ? 'tocca per aprire' : 'non ancora pronta') + '</span></summary><div class="lesson-body">';
     if (!list.length) {
       var lp = AZL.skillLp && AZL.skillLp[q.s];
       h += '<p class="note">Non abbiamo ancora studiato questo argomento' + (lp ? ': arriverà con il <strong>Learning Path ' + lp + ' — ' + esc(AZL.lps[lp] || LP_NAMES[lp]) + '</strong>' : '') + '. Quando la lezione sarà pronta, la trovi qui, uguale a quella dello studio.</p>';
     }
+    list.sort(function (a, b) { return (a.L.recap ? 1 : 0) - (b.L.recap ? 1 : 0); });
     list.forEach(function (x) {
       var L = x.L;
+      if (L.recap) {
+        h += '<details class="lz-recap"><summary>📚 ' + esc(L.title) + '</summary>' + L.intro;
+        L.sections.forEach(function (s) { h += '<section class="lz-sec"><h4>' + s.h + '</h4>' + s.html + '</section>'; });
+        h += '</details>';
+        return;
+      }
       h += '<div class="lz-lesson"><div class="lz-head"><span class="badge">Learning Path ' + L.lp + '</span><span class="badge">Lezione ' + L.n + '</span>' + (L.date ? '<span class="badge">' + esc(L.date) + '</span>' : '') + '</div>' +
         '<h3 class="lz-title">' + esc(L.title) + '</h3>';
       if (x.hits.length) h += '<p class="note">La parte collegata a questa domanda è evidenziata.</p>';

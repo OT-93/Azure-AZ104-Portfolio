@@ -62,14 +62,17 @@ function image(rel) {
 // ---------- Markdown to HTML (the subset the study log uses) ----------
 const LINK = (u, t) => '<a href="' + u + '" target="_blank" rel="noopener">' + t + '</a>';
 function inline(s) {
-  const codes = [];
+  const codes = [], figs = [];
   s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, a, r) => { figs.push(figure(a, r)); return '\u0001' + (figs.length - 1) + '\u0001'; });
   s = esc(s);
   s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, t, u) => LINK(u, t));
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1'); // links to local files (PDF...) are not in the app: keep the text
   s = s.replace(/(^|[\s(])(https?:\/\/[^\s)<]+)/g, (_, p, u) => p + LINK(u, u));
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<em>$2</em>');
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => '<code>' + esc(codes[+i]) + '</code>');
+  s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => '<code>' + esc(codes[+i]) + '</code>');
+  return s.replace(/\u0001(\d+)\u0001/g, (_, i) => figs[+i]);
 }
 const LIST_RE = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
 const isBlockStart = (l) => /^```/.test(l) || /^\s*---+\s*$/.test(l) || /^#{1,6}\s/.test(l) || /^\s*!\[/.test(l) || /^\s*\|/.test(l) || /^\s*>/.test(l) || LIST_RE.test(l);
@@ -147,7 +150,7 @@ function splitSections(lines) {
 
 // ---------- parse the log ----------
 const lines = fs.readFileSync(src, 'utf8').split(/\r?\n/);
-const lps = {}; const lessons = []; const extras = [];
+const lps = {}; const lessons = []; const extras = []; const recaps = [];
 let lp = 0, cur = null;
 for (const line of lines) {
   let m;
@@ -156,7 +159,9 @@ for (const line of lines) {
   if ((m = line.match(/^##\s+(.*)$/))) {
     const h = m[1], lm = h.match(/^(?:\[[^\]]*\]\s*)?Lezione\s+(\d+)\s*[—–:-]\s*(.+)$/i);
     const date = (h.match(/\[(\d{4}-\d{2}-\d{2})\]/) || [])[1] || '';
+    const rm = h.match(/^(?:\[[^\]]*\]\s*)?Learning Path\s+(\d+)\s*[—–:-]\s*(Chiusura|Riepilogo|Recap)/i);
     if (lm && lp) { cur = { lp, n: +lm[1], title: lm[2].trim(), date, lines: [] }; lessons.push(cur); }
+    else if (rm) { cur = { lp: +rm[1], recap: true, date, lines: [] }; recaps.push(cur); }
     else if (lp) { cur = { lp, extra: true, h, lines: [] }; extras.push(cur); }
     else cur = null;
     continue;
@@ -194,6 +199,19 @@ const out = lessons.map((L) => {
     })),
   };
 });
+
+// learning path recap ("Learning Path N — Chiusura"): summary image, full acronym list...
+// shown under every lesson of that path; quiz sections are left out
+for (const R of recaps) {
+  const { intro, sections } = splitSections(R.lines);
+  const lpLessons = out.filter((L) => L.lp === R.lp);
+  out.push({
+    id: 'LP' + R.lp + '-recap', lp: R.lp, n: 0, recap: true, title: 'Riepilogo Learning Path ' + R.lp, date: R.date,
+    sk: [...new Set(lpLessons.flatMap((L) => L.sk))],
+    intro: md(trimEnd(intro)),
+    sections: sections.filter((x) => !/quiz|correzion|risposte di/i.test(x.h)).map((x) => ({ h: inline(x.h), sk: [], html: md(trimEnd(x.lines)) })),
+  });
+}
 
 // drop resized images that the log no longer uses
 for (const f of fs.readdirSync(imgOut)) if (!usedImages.has(f)) fs.unlinkSync(path.join(imgOut, f));
