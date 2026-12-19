@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = ['index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'data/questions.js', 'data/lessons.js',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-512-maskable.png', 'icons/apple-touch-icon.png'];
+  'icons/icon-192-v2.png', 'icons/icon-512-v2.png', 'icons/icon-512-maskable-v2.png', 'icons/apple-touch-icon-v2.png'];
 
 export function updateServiceWorker() {
   const imgDir = path.join(root, 'lessons', 'img');
