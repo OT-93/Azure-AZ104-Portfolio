@@ -1,5 +1,5 @@
 /* Service worker: cache-first so the app works fully offline after the first visit. */
-var CACHE = 'az104-exam-d0f8f5378d';
+var CACHE = 'az104-exam-bef279ebee';
 var FILES = [
   './',
   './index.html',
@@ -14,7 +14,8 @@ var FILES = [
   './icons/apple-touch-icon.png',
   './lessons/img/LP1-L1_cloud-shell.jpg',
   './lessons/img/LP1-L2a_arm-templates.jpg',
-  './lessons/img/LP1-L2b_deployment-modes-dependson-export.jpg'
+  './lessons/img/LP1-L2b_deployment-modes-dependson-export.jpg',
+  './lessons/img/LP1-L3_bicep.jpg'
 ];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

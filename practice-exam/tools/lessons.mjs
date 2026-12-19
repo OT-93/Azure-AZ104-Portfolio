@@ -4,7 +4,7 @@
 //   node tools/lessons.mjs [path/to/AZ-104_study_log.md]
 //
 // Log format: "# LEARNING PATH N — title" starts a learning path, "## [date] Lezione N — Topic"
-// starts a lesson, "### heading" starts a section. Images are Markdown image links relative to
+// starts a lesson (quiz and Q&A sections are not lessons), "### heading" starts a section. Images are Markdown image links relative to
 // the log's folder; they are resized for phones into lessons/img/. In a "Domanda" section, a
 // "### ... Lezione N" heading is attached to lesson N. An optional line "Topics: A, B" in a
 // lesson links it to those question sub-skills (see lessons/topics.json) in addition to its title.
@@ -154,7 +154,7 @@ for (const line of lines) {
   if ((m = line.match(/^#\s+LEARNING PATH\s+(\d+)\s*[—–:-]\s*(.+)$/i))) { lp = +m[1]; lps[lp] = m[2].trim(); cur = null; continue; }
   if (/^#\s/.test(line)) { cur = null; continue; }
   if ((m = line.match(/^##\s+(.*)$/))) {
-    const h = m[1], lm = h.match(/Lezione\s+(\d+)\s*[—–:-]\s*(.+)$/i);
+    const h = m[1], lm = h.match(/^(?:\[[^\]]*\]\s*)?Lezione\s+(\d+)\s*[—–:-]\s*(.+)$/i);
     const date = (h.match(/\[(\d{4}-\d{2}-\d{2})\]/) || [])[1] || '';
     if (lm && lp) { cur = { lp, n: +lm[1], title: lm[2].trim(), date, lines: [] }; lessons.push(cur); }
     else if (lp) { cur = { lp, extra: true, h, lines: [] }; extras.push(cur); }
@@ -176,7 +176,7 @@ const out = lessons.map((L) => {
   for (const X of extras.filter((x) => x.lp === L.lp)) {
     for (const s of splitSections(X.lines).sections) {
       const m = s.h.match(/Lezione\s+(\d+)/i);
-      if (m && +m[1] === L.n) sections.push(s);
+      if (m && +m[1] === L.n && !/quiz|correzion|risposte di/i.test(s.h)) sections.push(s);
     }
   }
   const sk = new Set(topicsIn(L.title));
