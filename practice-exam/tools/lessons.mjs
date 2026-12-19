@@ -69,7 +69,7 @@ function inline(s) {
   s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, t, u) => LINK(u, t));
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1'); // links to local files (PDF...) are not in the app: keep the text
   s = s.replace(/(^|[\s(])(https?:\/\/[^\s)<]+)/g, (_, p, u) => p + LINK(u, u));
-  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<em>$2</em>');
   s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => '<code>' + esc(codes[+i]) + '</code>');
   return s.replace(/\u0001(\d+)\u0001/g, (_, i) => figs[+i]);
