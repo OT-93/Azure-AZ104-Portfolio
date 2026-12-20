@@ -189,10 +189,11 @@ Q([
   e: '• Spostare una risorsa tra resource group **non cambia la region** della risorsa → No.\n• Il **resource ID** include il nome del RG, quindi **cambia** → No (aggiorna script e tool).\n• Durante il move, **source e target RG sono bloccati** per operazioni di scrittura/eliminazione → Yes.' },
 
 { id: 'I029', d: 'identity', s: 'Subscriptions', t: 'single',
-  q: 'You transfer an Azure subscription to a different Microsoft Entra tenant by using "Change directory".\n\nWhat happens to the existing Azure RBAC role assignments in the subscription?',
-  o: ['They are permanently deleted', 'They are copied to the new tenant', 'They are converted to guest access', 'They stay but become read-only roles'],
+  q: 'You move subscription Sub1 to a different Microsoft Entra directory by using "Change directory". A virtual machine named VM1 in Sub1 uses a system-assigned managed identity to read secrets.\n\nWhat must you do to the managed identity of VM1 after the move?',
+  o: ['Disable and then re-enable the system-assigned identity', 'Nothing, because the identity moves with the subscription', 'Invite the identity to the new directory as a guest user', 'Convert it to a user-assigned identity in the old tenant'],
   a: 0,
-  e: 'Quando trasferisci una subscription a **un\'altra directory Microsoft Entra**, tutte le **Azure role assignments vengono eliminate in modo permanente** (gli utenti del vecchio tenant non esistono nel nuovo). Devi ricrearle, insieme a managed identities e key vault access, dopo il trasferimento.' },
+  e: 'Dopo il trasferimento di una subscription in **un\'altra directory Microsoft Entra**, le **managed identities** (identità automatiche delle risorse) non funzionano più. Per una **system-assigned**: *"You must disable and re-enable the managed identities"* e poi ricreare le role assignments. Per una **user-assigned**: cancellarla, ricrearla e riassegnarla alla risorsa. Ricorda anche: **role assignments e custom roles** vengono eliminati in modo permanente; nei **Key Vault** aggiorni il tenant ID e le access policies.',
+  r: 'https://learn.microsoft.com/en-us/azure/role-based-access-control/transfer-subscription' },
 
 { id: 'I030', d: 'identity', s: 'Azure Policy', t: 'goal',
   q: 'Users in the Dev group have the Contributor role on resource group RG-Dev. You need to ensure that users can deploy only virtual machines that use the B-series sizes.\n\nSolution: You assign the built-in Azure Policy definition "Allowed virtual machine size SKUs" to RG-Dev and select only the B-series sizes.',
