@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.3.1';
+  var APP_VERSION = '1.4.0';
   var POOL = (window.AZQ || []).slice();
 
   var DOMAINS = [
@@ -473,7 +473,8 @@
       '<summary><span class="lz-ico" aria-hidden="true">📘</span><span class="lz-t">Spiegazione dalla lezione</span><span class="lz-hint">' + (list.length ? 'tocca per aprire' : 'non ancora pronta') + '</span></summary><div class="lesson-body">';
     if (!list.length) {
       var lp = AZL.skillLp && AZL.skillLp[q.s];
-      h += '<p class="note">Non abbiamo ancora studiato questo argomento' + (lp ? ': arriverà con il <strong>Learning Path ' + lp + ' — ' + esc(AZL.lps[lp] || LP_NAMES[lp]) + '</strong>' : '') + '. Quando la lezione sarà pronta, la trovi qui, uguale a quella dello studio.</p>';
+      var started = lp && AZL.lessons.some(function (L) { return L.lp === lp && !L.recap; });
+      h += '<p class="note">Non abbiamo ancora studiato questo argomento' + (lp ? ': arriverà ' + (started ? 'in una delle prossime lezioni del ' : 'con il ') + '<strong>Learning Path ' + lp + ' — ' + esc(AZL.lps[lp] || LP_NAMES[lp]) + '</strong>' : '') + '. Quando la lezione sarà pronta, la trovi qui, uguale a quella dello studio.</p>';
     }
     list.sort(function (a, b) { return (a.L.recap ? 1 : 0) - (b.L.recap ? 1 : 0); });
     list.forEach(function (x) {
