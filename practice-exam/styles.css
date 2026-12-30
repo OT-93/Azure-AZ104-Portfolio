@@ -326,3 +326,8 @@ table.yn td.c { text-align: center; width: 64px; }
 .lesson-body .lz-recap { margin-top: 18px; border: 1px solid var(--border); border-radius: 12px; padding: 0 12px; background: var(--card-solid); }
 .lesson-body .lz-recap > summary { cursor: pointer; padding: 11px 0; font-weight: 700; }
 .lesson-body .lz-recap[open] { padding-bottom: 12px; }
+
+/* new version banner */
+.update-bar { position: fixed; top: calc(10px + var(--safe-top)); left: 50%; transform: translateX(-50%); z-index: 130; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); padding: 8px 8px 8px 16px; background: var(--card-solid); border: 1px solid var(--accent); border-radius: 14px; box-shadow: var(--shadow); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.update-bar .btn { padding: 8px 14px; }
+.update-bar .icon-btn { width: 34px; height: 34px; }

@@ -30,6 +30,7 @@ Anthropic の AI アシスタント **Claude の支援を受けて** 作成し�
 * **Practice by skill area** with instant feedback, explanations and links to Microsoft Learn, plus a "retry my mistakes" mode
 * **Hidden lesson panel** under every question: tap it to open, word for word, the lesson from my study notes on that topic, with the summary images, inside the app (no new pages). Topics I have not studied yet say which learning path will cover them
 * **Works offline** (service worker); progress is saved only on the device (no server, no account, no tracking)
+* **Updates itself**: when a new version is online, the app reloads on the home screen; during an exam it shows an *Update* button instead, so an exam is never interrupted
 * **Balanced answers**, checked by a build script: correct answer in A/B/C/D 25% each, Yes/No statements about 50/50, option lengths kept similar so the longest option is not a hint
 
 🇯🇵
@@ -42,6 +43,7 @@ Anthropic の AI アシスタント **Claude の支援を受けて** 作成し�
 * **分野別の練習モード**（即時フィードバック、解説、Microsoft Learn へのリンク）と間違えた問題の復習
 * 各問題の下に **折りたたみ式のレッスン欄**：その分野の学習ノート（図解つき）をアプリ内でそのまま表示
 * **オフライン動作**、データは端末内のみに保存
+* **自動アップデート**：新しいバージョンはホーム画面で自動的に反映。試験中は「Update」ボタンを表示し、試験を中断しない
 * 正解位置（A/B/C/D 各 25%）と選択肢の長さのバランスをスクリプトで確認
 
 ---
