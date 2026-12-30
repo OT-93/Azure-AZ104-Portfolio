@@ -1,5 +1,5 @@
 /* Service worker: works fully offline after the first visit. The page is fetched from the network first when online. */
-var CACHE = 'az104-exam-1abcde41bf';
+var CACHE = 'az104-exam-d9da017bc7';
 var FILES = [
   './',
   './index.html',
@@ -17,7 +17,10 @@ var FILES = [
   './lessons/img/LP1-L2b_deployment-modes-dependson-export.jpg',
   './lessons/img/LP1-L3_bicep.jpg',
   './lessons/img/LP1-riepilogo.jpg',
-  './lessons/img/LP2-L1_entra-id.jpg'
+  './lessons/img/LP2-L1_entra-id.jpg',
+  './lessons/img/LP2-L2_users-groups-licenses.jpg',
+  './lessons/img/LP2-L3_architecture-governance.jpg',
+  './lessons/img/LP2-L4_azure-policy.jpg'
 ];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));

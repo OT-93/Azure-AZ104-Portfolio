@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.4.0';
+  var APP_VERSION = '1.5.0';
   var POOL = (window.AZQ || []).slice();
 
   var DOMAINS = [
@@ -201,6 +201,7 @@
   var exam = LS.get('current', null);
   if (exam && (!exam.qids || exam.qids.some(function (id) { return !Q_BY_ID[id]; }))) { exam = null; LS.del('current'); }
   var view = 'home';
+  var updateReady = false; // set when a new version took control (see updates, below)
   var lastResult = null;
   var armed = null; // match UI: {kind:'value'|'slot', i}
   var timerHandle = null, lastTick = 0;
@@ -209,6 +210,7 @@
   function saveExam() { if (exam) LS.set('current', exam); }
 
   function render() {
+    if (updateReady && view === 'home') { applyUpdate(); return; }
     stopTimer();
     var app = $('#app');
     if (view === 'home') app.innerHTML = homeHTML();
@@ -783,8 +785,48 @@
   lastResult = LS.get('lastResult', null);
   render();
 
+  // ---------- updates ----------
+  // A new deploy installs a new service worker, which takes control at once (skipWaiting + clients.claim).
+  // On the home screen the app reloads by itself; during an exam, a review or on the results it shows a
+  // banner instead, so an exam is never interrupted. Going back home applies the update.
+  function applyUpdate() {
+    saveExam();
+    try { sessionStorage.setItem('az104.updated', '1'); } catch (e) {}
+    location.reload();
+  }
+  function showUpdateBar() {
+    if (document.querySelector('.update-bar')) return;
+    var b = document.createElement('div');
+    b.className = 'update-bar'; b.setAttribute('role', 'status');
+    b.innerHTML = '<span>New version ready</span><button class="btn primary" data-upd="now">Update</button>' +
+      '<button class="icon-btn" data-upd="later" aria-label="Later">✕</button>';
+    b.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-upd]'); if (!t) return;
+      if (t.getAttribute('data-upd') === 'now') applyUpdate(); else b.remove();
+    });
+    document.body.appendChild(b);
+  }
+  function onUpdateReady() {
+    if (updateReady) return;
+    updateReady = true;
+    if (view === 'home' && !$('#modal-root').innerHTML) applyUpdate(); else showUpdateBar();
+  }
+  try {
+    if (sessionStorage.getItem('az104.updated')) { sessionStorage.removeItem('az104.updated'); toast('App updated to v' + APP_VERSION); }
+  } catch (e) {}
+
   // service worker for offline/PWA (only works over http/https)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    // on the very first visit the first service worker takes control: that is not an update, so no reload
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (hadController) onUpdateReady(); else hadController = true;
+    });
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        // an app on the Home Screen often resumes from the background without loading again: check then too
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); });
+      }).catch(function () {});
+    });
   }
 })();

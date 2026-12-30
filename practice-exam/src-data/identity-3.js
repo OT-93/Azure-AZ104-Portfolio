@@ -169,10 +169,11 @@ Q([
   e: 'No. I **tag non vengono ereditati** automaticamente da subscription o resource group. Serve una policy (es. **Modify** o "Inherit a tag from the subscription").' },
 
 { id: 'I105', d: 'identity', s: 'Tags', t: 'single',
-  q: 'You must apply the tag CostCenter=1234 to 500 existing resources in a subscription, and resources created later must also receive it. You want the least administrative effort.\n\nWhat should you do?',
-  o: ['Assign a Modify policy for the tag and run a remediation task', 'Add the tag manually to each of the 500 resources in the Azure portal', 'Add the tag to the subscription so resources inherit it', 'Create a ReadOnly lock that includes the CostCenter tag'],
+  q: 'A developer wants to save the local administrator password of VM1 in a tag named AdminPwd, so that operators can find it quickly in the Azure portal.\n\nWhat should you recommend?',
+  o: ['Don\'t use a tag, because tags are stored as plain text', 'Use the tag, and give operators only the Tag Contributor role', 'Use the tag, and save the password as a JSON string value', 'Use the tag on the resource group, so that VM1 does not show it'],
   a: 0,
-  e: 'Una policy **Modify** (es. "Add or replace a tag on resources") tagga le **nuove** risorse e, con una **remediation task**, anche le **500 esistenti**. I tag della subscription non vengono ereditati; il lavoro manuale non scala; i lock non applicano tag.' },
+  e: '⚠️ *"Tags are stored as plain text. Do not add sensitive values to tags."* I valori dei tag si vedono in cost reports, nei comandi che leggono i tag, nella deployment history, negli exported templates e nei log. Password e segreti vanno in **Azure Key Vault** (cassaforte per segreti e chiavi). Il formato JSON serve solo a mettere più valori in un tag (massimo 50 tag per risorsa) e non cifra nulla.',
+  r: 'https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources' },
 
 { id: 'I106', d: 'identity', s: 'Subscriptions', t: 'single',
   q: 'Your company has separate billing requirements for the Research department. Research must have its own invoice section and its own access boundary for administrators.\n\nWhat should you create for Research?',
